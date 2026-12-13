@@ -1,1 +1,176 @@
-<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>অ্যাডমিন | আমাদের গজারিয়া</title><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><style>.panel{max-width:650px;margin:35px auto;padding:25px;background:#f2faee;border-radius:16px}.panel input,.panel textarea,.panel select{width:100%;padding:12px;margin:8px 0 16px;border:1px solid #cbdcc8;border-radius:8px;font:inherit}.panel button{display:inline-block;background:#08752c;color:white;border:0;padding:12px 20px;border-radius:8px}.warning{background:#fff1ce;padding:12px;border-radius:8px;line-height:1.6}</style></head><body><div class="panel"><a href="index.html">← ওয়েবসাইটে ফিরে যান</a><h1>অ্যাডমিন প্যানেল</h1><p class="warning">এটি প্রাথমিক অ্যাডমিন কাঠামো। Firebase সেটআপ, লগইন নিরাপত্তা এবং Storage সংযোগ সম্পন্ন না হওয়া পর্যন্ত অনলাইনে কনটেন্ট যোগ করা যাবে না। পরের ধাপে আমরা একসঙ্গে সেটআপ করব।</p><label>ইমেইল</label><input id="email" type="email"><label>পাসওয়ার্ড</label><input id="password" type="password"><button id="login">লগইন</button><p id="status"></p><div id="form" hidden><label>বিভাগ</label><select id="category"><option value="education">স্কুল ও কলেজ</option><option value="market">বাজার</option><option value="gallery">ছবির গ্যালারি</option></select><label>নাম / শিরোনাম</label><input id="title"><label>বিস্তারিত</label><textarea id="description"></textarea><label>ছবির URL</label><input id="imageUrl"><button id="save">প্রকাশ করুন</button><button id="logout">লগআউট</button><p id="result"></p></div></div><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="firebase-config.js"></script><script>let cfg=window.FIREBASE_CONFIG||{},auth,db;if(window.firebase&&cfg.apiKey&&!cfg.apiKey.startsWith('PASTE_')){firebase.initializeApp(cfg);auth=firebase.auth();db=firebase.firestore();auth.onAuthStateChanged(u=>document.getElementById('form').hidden=!u)}else document.getElementById('status').textContent='Firebase config যোগ করার পর লগইন চালু হবে।';document.getElementById('login').onclick=()=>auth&&auth.signInWithEmailAndPassword(email.value,password.value).catch(e=>status.textContent=e.message);document.getElementById('logout').onclick=()=>auth.signOut();document.getElementById('save').onclick=async()=>{try{await db.collection('siteContent').add({category:category.value,title:title.value,description:description.value,imageUrl:imageUrl.value,createdAt:firebase.firestore.FieldValue.serverTimestamp()});result.textContent='তথ্য যোগ হয়েছে।'}catch(e){result.textContent=e.message}};</script></body></html>
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>অ্যাডমিন | আমাদের গজারিয়া</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.panel{max-width:650px;margin:35px auto;padding:25px;background:#f2faee;border-radius:16px}
+.panel input,.panel textarea,.panel select{width:100%;padding:12px;margin:8px 0 16px;border:1px solid #cbdcc8;border-radius:8px;font:inherit;box-sizing:border-box}
+.panel button{background:#08752c;color:white;border:0;padding:12px 20px;border-radius:8px;margin:5px;cursor:pointer}
+.warning{background:#fff1ce;padding:12px;border-radius:8px;line-height:1.6}
+#loginStatus,#result{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="panel">
+<a href="index.html">← ওয়েবসাইটে ফিরে যান</a>
+<h1>অ্যাডমিন প্যানেল</h1>
+
+<p class="warning">শুধু অনুমোদিত অ্যাডমিন এখানে লগইন করতে পারবেন।</p>
+
+<label>ইমেইল</label>
+<input id="email" type="email" placeholder="অ্যাডমিন Gmail">
+
+<label>পাসওয়ার্ড</label>
+<input id="password" type="password" placeholder="পাসওয়ার্ড">
+
+<button id="login">লগইন</button>
+<p id="loginStatus"></p>
+
+<div id="form" hidden>
+<h2>নতুন তথ্য প্রকাশ করুন</h2>
+
+<label>বিভাগ</label>
+<select id="category">
+<option value="education">স্কুল ও কলেজ</option>
+<option value="market">বাজার</option>
+<option value="gallery">ছবির গ্যালারি</option>
+</select>
+
+<label>নাম / শিরোনাম</label>
+<input id="title">
+
+<label>বিস্তারিত</label>
+<textarea id="description"></textarea>
+
+<label>ছবির URL</label>
+<input id="imageUrl" type="url">
+
+<button id="save">প্রকাশ করুন</button>
+<button id="logout">লগআউট</button>
+<p id="result"></p>
+</div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+
+<script>
+const ADMIN_EMAIL = "mdashiksarker29@gmail.com";
+
+const el = id => document.getElementById(id);
+
+let auth = null;
+let db = null;
+
+try {
+  const cfg = window.FIREBASE_CONFIG;
+
+  if (!window.firebase || !cfg || !cfg.apiKey) {
+    throw new Error("Firebase configuration পাওয়া যায়নি।");
+  }
+
+  if (!firebase.apps.length) {
+    firebase.initializeApp(cfg);
+  }
+
+  auth = firebase.auth();
+  db = firebase.firestore();
+
+  auth.onAuthStateChanged(user => {
+    if (user && user.email === ADMIN_EMAIL) {
+      el("form").hidden = false;
+      el("loginStatus").textContent = "অ্যাডমিন লগইন সফল হয়েছে।";
+    } else {
+      el("form").hidden = true;
+
+      if (user) {
+        auth.signOut();
+        el("loginStatus").textContent =
+          "এই Gmail অ্যাডমিন হিসেবে অনুমোদিত নয়।";
+      }
+    }
+  });
+
+} catch (error) {
+  el("loginStatus").textContent = error.message;
+}
+
+el("login").addEventListener("click", async () => {
+  if (!auth) {
+    el("loginStatus").textContent =
+      "Firebase চালু হয়নি। Configuration পরীক্ষা করুন।";
+    return;
+  }
+
+  const email = el("email").value.trim();
+  const password = el("password").value;
+
+  if (!email || !password) {
+    el("loginStatus").textContent =
+      "ইমেইল ও পাসওয়ার্ড লিখুন।";
+    return;
+  }
+
+  el("login").disabled = true;
+  el("loginStatus").textContent = "লগইন হচ্ছে...";
+
+  try {
+    await auth.signInWithEmailAndPassword(email, password);
+  } catch (error) {
+    el("loginStatus").textContent =
+      "লগইন ব্যর্থ: " + error.message;
+  } finally {
+    el("login").disabled = false;
+  }
+});
+
+el("logout").addEventListener("click", async () => {
+  try {
+    await auth.signOut();
+    el("loginStatus").textContent = "লগআউট হয়েছে।";
+  } catch (error) {
+    el("loginStatus").textContent = error.message;
+  }
+});
+
+el("save").addEventListener("click", async () => {
+  try {
+    const user = auth.currentUser;
+
+    if (!user || user.email !== ADMIN_EMAIL) {
+      throw new Error("অ্যাডমিন লগইন প্রয়োজন।");
+    }
+
+    const title = el("title").value.trim();
+
+    if (!title) {
+      throw new Error("শিরোনাম লিখুন।");
+    }
+
+    await db.collection("siteContent").add({
+      category: el("category").value,
+      title: title,
+      description: el("description").value.trim(),
+      imageUrl: el("imageUrl").value.trim(),
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    el("result").textContent = "তথ্য সফলভাবে যোগ হয়েছে।";
+    el("title").value = "";
+    el("description").value = "";
+    el("imageUrl").value = "";
+
+  } catch (error) {
+    el("result").textContent = "সমস্যা: " + error.message;
+  }
+});
+</script>
+</body>
+  </html>
+  
